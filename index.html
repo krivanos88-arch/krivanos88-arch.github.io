@@ -12,7 +12,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .w{max-width:1160px;margin:auto;padding-inline:max(4vw,16px)}
 h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;font-weight:900}
 header{background:var(--red);color:#fff;padding-block:26px}header h1{font-size:clamp(34px,7vw,52px)}header p{margin-top:8px}
-#cats{display:flex;gap:10px;padding-top:20px}#cats button{flex:1;max-width:240px;min-height:52px;border:2px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-weight:800;font-size:19px}#cats button[aria-pressed=true]{background:var(--red);color:#fff}#cats button[data-k=syr]{border-color:#e0a800;background:#fff3c4;color:#5c4300}#cats button[data-k=syr][aria-pressed=true]{background:#ffcf33;color:#3d2c00}
+#cats{display:flex;gap:10px;padding-top:20px}#cats button{flex:1;max-width:240px;min-height:52px;border:2px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-weight:800;font-size:19px}#cats button[aria-pressed=true]{background:var(--red);color:#fff}#cats button[data-k=syr]{border-color:#ffcf33;background:#ffcf33;color:#3d2c00}#cats button[data-k=syr][aria-pressed=true]{border-color:#3d2c00}main:has(#cats [data-k=syr][aria-pressed=true]){background:#ffe27a}main{padding-bottom:28px}
 #none{padding-block:44px;text-align:center;font-size:19px}#g[hidden],#none[hidden],article[hidden]{display:none}
 #g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-block:22px}
 @media(max-width:900px){#g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
@@ -32,16 +32,22 @@ label{display:block;font-weight:600;margin-bottom:12px}input,textarea{display:bl
 #send{width:100%;min-height:52px;border:0;border-radius:12px;font-weight:800;font-size:18px;background:var(--hot);color:#fff}#send:disabled{background:#a08a84;cursor:default}
 #msg{margin-top:12px;color:var(--mut)}#msg.ok{color:#1d6b34;font-weight:800;font-size:20px}#msg.bad{color:var(--hot);font-weight:600}
 #bar{position:sticky;bottom:0;background:var(--ink);color:#fff}#bar .w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px}#bar a{background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:10px;text-decoration:none;white-space:nowrap}#bar[hidden]{display:none}
+.cart{float:right;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border:0;border-radius:12px;background:#fff;color:var(--red);font-weight:800}.cart svg{width:26px;height:26px}#hc{min-width:26px;padding:1px 7px;border-radius:13px;background:var(--hot);color:#fff;text-align:center}
+@media(max-width:560px){.cart span{display:none}header h1{font-size:clamp(28px,8.4vw,34px)}}
+#o{margin:0 0 0 auto;width:min(460px,100%);height:100dvh;max-width:none;max-height:none;border:0;padding:20px 0 40px;overflow:auto;color:var(--ink)}#o::backdrop{background:rgba(36,21,18,.55)}body:has(#o[open]){overflow:hidden}
+#o .two{grid-template-columns:minmax(0,1fr)}#x{float:right;width:48px;height:48px;margin-right:12px;border:0;background:none;font-size:34px;line-height:1}
+#l li{display:block;padding:14px 0}#l li>div{display:flex;justify-content:space-between;align-items:center;gap:12px}#l li>div+div{margin-top:8px}#l .s{width:170px}.del{border:0;background:none;color:var(--hot);text-decoration:underline;min-height:44px}
+#o.empty label,#o.empty #send,#o.empty #msg:not(.ok){display:none}#bar button{border:0;border-radius:10px;background:#fff;color:var(--ink);font-weight:800;padding:12px 18px}
 </style></head><body>
-<header><div class="w"><h1>Смачна ковбаса</h1><p>Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p></div></header>
+<header><div class="w"><button type="button" class="cart" data-cart aria-label="Відкрити кошик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-8.5H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Кошик</span><b id="hc">0</b></button><h1>Смачна ковбаса</h1><p>Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p></div></header>
 <main><nav class="w" id="cats" aria-label="Категорії"><button type="button" data-k="kovbasa">Ковбаса</button><button type="button" data-k="syr">Сир</button></nav><div class="w" id="g"></div><p class="w" id="none" hidden>Сир незабаром з'явиться. Про наявність запитайте в Telegram: <a href="https://t.me/bondard">@bondard</a></p>
-<section id="o"><div class="w two"><div><h2>Ваше замовлення</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p></div>
+<dialog id="o" aria-label="Кошик"><button type="button" id="x" aria-label="Закрити кошик">×</button><div class="w two"><div><h2>Кошик</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p></div>
 <div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><label>Адреса доставки або коментар<textarea id="fa" rows="2" autocomplete="street-address"></textarea></label>
 <label class="hp" aria-hidden="true">Сайт<input id="hp" tabindex="-1" autocomplete="off"></label>
 <button id="send" type="button">Замовити</button>
 <p id="msg" role="status">Ім'я, телефон та адреса потрібні лише для цього замовлення.</p></div></div>
-<div class="w"><p class="m" style="margin-top:22px">Ціни на 30.12.2026. Вага орієнтовна, точну суму скажемо після зважування. Малюнки умовні. Питання: <a href="https://t.me/bondard">@bondard</a></p></div></section></main>
-<div id="bar" hidden><div class="w"><b id="bt"></b><a href="#o">Оформити</a></div></div>
+<div class="w"><p class="m" style="margin-top:22px">Ціни на 30.12.2026. Вага орієнтовна, точну суму скажемо після зважування. Малюнки умовні. Питання: <a href="https://t.me/bondard">@bondard</a></p></div></dialog></main>
+<div id="bar" hidden><div class="w"><b id="bt"></b><button type="button" data-cart>Відкрити кошик</button></div></div>
 <script>
 // Малюнки товарів
 let seed=4;const R=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -74,15 +80,19 @@ $('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><svg viewBox="0 3
 function draw(foc){
   let lo=0,hi=0,cnt=0;const it=P.filter(p=>c[p.id]);
   P.forEach(p=>{$('b-'+p.id).innerHTML=c[p.id]?`<div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div>`:`<button data-d="1" data-i="${p.id}" aria-label="Замовити ${p.n}">Замовити</button>`});
-  $('l').innerHTML=it.map(p=>{const[a,b]=(p.kg||[1,1]).map(k=>p.pr*k*c[p.id]);lo+=a;hi+=b;cnt+=c[p.id];return`<li><span>${p.n}, ${c[p.id]} ${p.u}</span><span>${p.kg?'≈ '+r(a,b):n2(a)} грн</span></li>`}).join('')||'<li>Поки порожньо. Натисніть «Замовити» біля товару.</li>';
+  $('l').innerHTML=it.map(p=>{const[a,b]=(p.kg||[1,1]).map(k=>p.pr*k*c[p.id]);lo+=a;hi+=b;cnt+=c[p.id];return`<li><div><b>${p.n}</b><span>${p.kg?'≈ '+r(a,b):n2(a)} грн</span></div><div><div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div><button class="del" data-x="${p.id}" aria-label="Прибрати ${p.n}">Прибрати</button></div></li>`}).join('')||'<li>Кошик порожній. Натисніть «Замовити» біля товару.</li>';
   const ex=it.every(p=>!p.kg),t=it.length?(ex?`${n2(lo)} грн`:`≈ ${r(lo,hi)} грн`):'';
   $('sum').textContent=t&&'Разом: '+t;$('note').textContent=t&&!ex?'Точна сума після зважування.':'';
-  $('bar').hidden=!cnt;$('bt').textContent=`${cnt} шт, ${t}`;
+  $('bar').hidden=!cnt;$('hc').textContent=cnt;$('o').classList.toggle('empty',!cnt);$('bt').textContent=`${cnt} шт, ${t}`;
   try{localStorage.setItem(K,JSON.stringify({c,fn:$('fn').value,ft:$('ft').value,fa:$('fa').value}))}catch{}
   if(foc)(document.querySelector(`#b-${foc[0]} [data-d="${foc[1]}"]`)||document.querySelector(`#b-${foc[0]} button`)).focus();
 }
 $('g').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=b.dataset.i,q=(c[i]||0)+Number(b.dataset.d);if(q<1)delete c[i];else c[i]=Math.min(50,q);draw([i,b.dataset.d])});
 F.forEach(f=>$(f).addEventListener('input',()=>draw()));
+$('l').addEventListener('click',e=>{const d=e.target.closest('[data-d]'),x=e.target.closest('[data-x]');if(!d&&!x)return;const i=d?d.dataset.i:x.dataset.x,q=d?(c[i]||0)+Number(d.dataset.d):0;if(q<1)delete c[i];else c[i]=Math.min(50,q);draw();(d&&document.querySelector(`#l [data-i="${i}"][data-d="${d.dataset.d}"]`)||$('x')).focus()});
+document.querySelectorAll('[data-cart]').forEach(b=>b.addEventListener('click',()=>{if($('msg').className)say("Ім'я, телефон та адреса потрібні лише для цього замовлення.");$('o').showModal()}));
+$('x').addEventListener('click',()=>$('o').close());
+$('o').addEventListener('click',e=>{if(e.target===$('o')&&e.clientX<$('o').getBoundingClientRect().left)$('o').close()});
 const say=(t,k='')=>{$('msg').textContent=t;$('msg').className=k};
 $('send').addEventListener('click',async()=>{
   const items=P.filter(p=>c[p.id]).map(p=>p.id+':'+c[p.id]).join(',');
