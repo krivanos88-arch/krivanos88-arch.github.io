@@ -12,6 +12,8 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .w{max-width:1160px;margin:auto;padding-inline:max(4vw,16px)}
 h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;font-weight:900}
 header{background:var(--red);color:#fff;padding-block:26px}header h1{font-size:clamp(34px,7vw,52px)}header p{margin-top:8px}
+#cats{display:flex;gap:10px;padding-top:20px}#cats button{flex:1;max-width:240px;min-height:52px;border:2px solid var(--red);border-radius:12px;background:#fff;color:var(--red);font-weight:800;font-size:19px}#cats button[aria-pressed=true]{background:var(--red);color:#fff}#cats button[data-k=syr]{border-color:#e0a800;background:#fff3c4;color:#5c4300}#cats button[data-k=syr][aria-pressed=true]{background:#ffcf33;color:#3d2c00}
+#none{padding-block:44px;text-align:center;font-size:19px}#g[hidden],#none[hidden],article[hidden]{display:none}
 #g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-block:22px}
 @media(max-width:900px){#g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 article{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#fbf4f1}
@@ -32,7 +34,7 @@ label{display:block;font-weight:600;margin-bottom:12px}input,textarea{display:bl
 #bar{position:sticky;bottom:0;background:var(--ink);color:#fff}#bar .w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:10px}#bar a{background:#fff;color:var(--ink);font-weight:800;padding:12px 18px;border-radius:10px;text-decoration:none;white-space:nowrap}#bar[hidden]{display:none}
 </style></head><body>
 <header><div class="w"><h1>Смачна ковбаса</h1><p>Оберіть товар і кількість. Залиште телефон, і ми зателефонуємо для підтвердження.</p></div></header>
-<main><div class="w" id="g"></div>
+<main><nav class="w" id="cats" aria-label="Категорії"><button type="button" data-k="kovbasa">Ковбаса</button><button type="button" data-k="syr">Сир</button></nav><div class="w" id="g"></div><p class="w" id="none" hidden>Сир незабаром з'явиться. Про наявність запитайте в Telegram: <a href="https://t.me/bondard">@bondard</a></p>
 <section id="o"><div class="w two"><div><h2>Ваше замовлення</h2><ul id="l"></ul><p id="sum"></p><p class="m" id="note"></p></div>
 <div><label>Ім'я<input id="fn" autocomplete="name"></label><label>Телефон<input id="ft" type="tel" autocomplete="tel" inputmode="tel"></label><label>Адреса доставки або коментар<textarea id="fa" rows="2" autocomplete="street-address"></textarea></label>
 <label class="hp" aria-hidden="true">Сайт<input id="hp" tabindex="-1" autocomplete="off"></label>
@@ -68,7 +70,7 @@ const $=i=>document.getElementById(i),K='smachna-kovbasa-1',F=['fn','ft','fa'];
 let c={};
 try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const p of P)if(Number.isInteger(s.c?.[p.id])&&s.c[p.id]>0)c[p.id]=Math.min(50,s.c[p.id]);F.forEach(f=>{$(f).value=s[f]||''})}catch{}
 const n2=x=>x.toFixed(2).replace('.',','),r=(a,b)=>Math.round(a)===Math.round(b)?`${Math.round(a)}`:`${Math.round(a)}–${Math.round(b)}`;
-$('g').innerHTML=P.map(p=>`<article><svg viewBox="0 30 400 250" aria-hidden="true"><rect y="30" width="400" height="250" fill="${p.bg}"/>${ART[p.id]()}</svg><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w}</p><p class="p">${n2(p.pr)} <small>грн/${p.per}</small></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
+$('g').innerHTML=P.map(p=>`<article data-k="${p.k||'kovbasa'}"><svg viewBox="0 30 400 250" aria-hidden="true"><rect y="30" width="400" height="250" fill="${p.bg}"/>${ART[p.id]()}</svg><div class="t"><h3>${p.n}</h3><p class="m">${p.d}</p><p class="m">${p.w}</p><p class="p">${n2(p.pr)} <small>грн/${p.per}</small></p><div class="b" id="b-${p.id}"></div></div></article>`).join('');
 function draw(foc){
   let lo=0,hi=0,cnt=0;const it=P.filter(p=>c[p.id]);
   P.forEach(p=>{$('b-'+p.id).innerHTML=c[p.id]?`<div class="s"><button data-d="-1" data-i="${p.id}" aria-label="Менше: ${p.n}">−</button><b>${c[p.id]} ${p.u}</b><button data-d="1" data-i="${p.id}" aria-label="Більше: ${p.n}">+</button></div>`:`<button data-d="1" data-i="${p.id}" aria-label="Замовити ${p.n}">Замовити</button>`});
@@ -94,5 +96,8 @@ $('send').addEventListener('click',async()=>{
   }catch{say('Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз або напишіть у Telegram: @bondard.','bad')}
   b.disabled=false;b.textContent='Замовити';
 });
+const cat=k=>{document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));let n=0;document.querySelectorAll('#g article').forEach(a=>{a.hidden=a.dataset.k!==k;if(!a.hidden)n++});$('g').hidden=!n;$('none').hidden=n>0};
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cat(b.dataset.k)});
+cat('kovbasa');
 draw();
 </script></body></html>
